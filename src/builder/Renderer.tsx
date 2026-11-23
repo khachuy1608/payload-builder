@@ -11,6 +11,7 @@ import { clickAttrs } from './click'
 import { normalizeFx } from './effects'
 import type { BlockLookup } from './refs'
 import { resolveRefs } from './refs'
+import { markPriorityImages } from './images'
 import { getBlock } from './registry'
 import { getSchema, ID_PATTERN } from './schema'
 import { defaultTheme, TEXT_STYLE_NAME, type ThemeTokens, themeToCss } from './theme'
@@ -122,7 +123,9 @@ export function PageRenderer({
 }) {
   const lookup: BlockLookup = typeof blocks === 'function' ? blocks : (id) => blocks?.get(id)
   const dataLookup: DataLookup = typeof data === 'function' ? data : (id) => data?.[id]
-  const root = resolveData(resolveRefs(content.root, lookup), dataLookup, { params, user: user ?? null, keepHidden: mode === 'editor', locale, path })
+  const resolved = resolveData(resolveRefs(content.root, lookup), dataLookup, { params, user: user ?? null, keepHidden: mode === 'editor', locale, path })
+  // trang thật: ảnh đầu trang tải ưu tiên, còn lại tải chậm (images.ts)
+  const root = mode === 'live' ? markPriorityImages(resolved) : resolved
   const css = compileTreeCss(root)
   return (
     <>

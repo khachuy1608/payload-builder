@@ -146,7 +146,10 @@ Toàn bộ 58 mục nền web của [namethatui.com](https://namethatui.com/?pla
 - **SEO từng trang:** panel *Cài đặt trang → SEO & chia sẻ* trong builder (hoặc group `seo` trong admin): meta title, meta description, ảnh OG, noindex, canonical, kèm xem trước kết quả Google. Trang mẫu động bind được `{{trường}}` của bản ghi trong meta title/description. Không nhập thì dùng tên trang + hậu tố tên site, mô tả site và ảnh OG mặc định trong *Cài đặt site*.
 - **JSON-LD:** mọi trang phát `WebPage`; trang chủ thêm `WebSite` + `Organization` (logo từ Cài đặt site).
 - **`/sitemap.xml`** (trang đã xuất bản, bỏ noindex/404/bảo trì, trang mẫu động nở theo từng bản ghi) và **`/robots.txt`** (chặn `/admin`, `/api`, `/builder`, `/preview`).
-- **Ảnh tối ưu:** upload sinh 3 cỡ WebP (400/800/1600) trong `media.sizes`; block Image, Card, Avatar render `srcset` + `sizes`. Media nhận cả video mp4/webm.
+- **Ảnh tối ưu** (`src/builder/images.ts`): upload sinh 4 cỡ WebP (400/800/1600/2400, ảnh nhỏ hơn thì không phóng to) trong `media.sizes`. Media nhận cả video mp4/webm.
+  - Image, Card, Avatar, nhóm avatar, Lightbox, logo header, Xem file (ảnh) render `srcset` + `sizes` suy ra từ chiều rộng của phần tử (desktop → tablet → mobile), kèm `width`/`height` để không nhảy bố cục. Ảnh gốc chỉ vào srcset khi chưa có cỡ WebP ≥ 1600px; lightbox mở cỡ 2400.
+  - Ảnh đầu trang (tối đa 2 ảnh Image/Card trong 3 section đầu, bỏ qua dialog/popover/accordion, tab và slide không phải đầu tiên): `loading="eager"` + `fetchpriority="high"` + `<link rel="preload">`; ảnh còn lại `loading="lazy"`. Block Image có tuỳ chọn **Cách tải ảnh**: Tự động / Tải ngay / Tải khi cuộn tới.
+  - Trang lưu bản chụp media lúc chọn ảnh; khi render, `lib/mediaRefresh.ts` thay bằng dữ liệu Media mới nhất (1 truy vấn) nên ảnh cũ có cỡ mới, đổi alt/thay file trong thư viện thì trang cập nhật theo.
 - **Trang 404 & bảo trì dựng bằng builder:** tạo trang có slug `404` (hiện khi không tìm thấy, status 404) hoặc `maintenance`. Bật *Bảo trì* trong Cài đặt site: khách thấy trang `maintenance` (hoặc thông báo mặc định), người đã đăng nhập vẫn xem bình thường.
 - **Redirects:** collection `redirects` (`from` → `to`, 301/302). Đổi slug của trang đã xuất bản sẽ tự tạo redirect 301 từ slug cũ.
 - **Giám sát:** `GET /api/health` trả `{ ok, db, uptime }` (503 nếu DB lỗi) – dùng cho Docker healthcheck / uptime monitor.
@@ -379,7 +382,7 @@ Không cần viết UI cho panel: editor tự sinh control từ `contentControls
 
 ## Kiểm thử
 
-- **E2E tính năng** (`npm run e2e:features`, chạy trong CI sau smoke, tự tạo dữ liệu nên chạy được trên DB trống): `e2e/lists.mjs` (danh sách cập nhật tại chỗ, Back/Forward), `e2e/files.mjs` (Xem file: Excel/Word/CSV/PDF/ZIP/PowerPoint, thư viện lọc theo loại), `e2e/editor.mjs` (trạng thái Đóng/Mở, chế độ chuột, bình luận: neo vị trí, avatar, @nhắc tên, tự cập nhật, badge). Tiện ích chung ở `e2e/lib.mjs`; `npm run e2e:all` = smoke + tính năng. Dùng `PW_CHROMIUM=<đường dẫn chromium>` nếu không cài trình duyệt của Playwright.
+- **E2E tính năng** (`npm run e2e:features`, chạy trong CI sau smoke, tự tạo dữ liệu nên chạy được trên DB trống): `e2e/lists.mjs` (danh sách cập nhật tại chỗ, Back/Forward), `e2e/files.mjs` (Xem file: Excel/Word/CSV/PDF/ZIP/PowerPoint, thư viện lọc theo loại), `e2e/images.mjs` (cỡ WebP, srcset đúng cỡ desktop/điện thoại, ảnh đầu trang ưu tiên, lazy, không tải ảnh gốc, lightbox), `e2e/editor.mjs` (trạng thái Đóng/Mở, chế độ chuột, bình luận: neo vị trí, avatar, @nhắc tên, tự cập nhật, badge). Tiện ích chung ở `e2e/lib.mjs`; `npm run e2e:all` = smoke + tính năng. Dùng `PW_CHROMIUM=<đường dẫn chromium>` nếu không cài trình duyệt của Playwright.
 ```bash
 npm test          # unit test lõi: cây, CSS, validate, sanitize, My Blocks, theme/token, data binding, presets, SEO, diff, access, rich text, tải thêm
 npm run typecheck

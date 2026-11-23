@@ -28,6 +28,7 @@ import { genId } from '../../tree'
 import type { BuilderNode, MediaValue } from '../../types'
 import { withParam } from '../../data'
 import { bool, ContainerRender, EditorOnly, Icon, items, num, safeHref, safeId, srcSetOf, text } from '../helpers'
+import { imgAttrs, isPriority, preloadImage, sizesFor } from '../../images'
 import { isViewOpen } from '../../viewState'
 import type { BlockDefinition } from '../types'
 
@@ -126,15 +127,19 @@ export const LAYOUT_BLOCKS: BlockDefinition[] = [
       { type: 'custom', component: 'children' },
     ],
     styleGroups: CONTAINER_GROUPS,
-    Render: ({ node, attrs, children }) => {
+    Render: ({ node, attrs, children, mode }) => {
       const raw = node.props.media
       const media = raw && typeof raw === 'object' ? (raw as MediaValue) : null
       const pos = text(node.props.mediaPosition, 'top')
+      const priority = mode === 'live' && isPriority(node)
+      // ảnh trái/phải chiếm khoảng 40% thẻ; ảnh trên rộng bằng thẻ
+      const cardImg = imgAttrs(media, { sizes: pos === 'top' ? sizesFor(node, 600) : '(max-width: 767px) 100vw, 480px', priority, lazy: mode === 'live' })
+      if (priority && media?.url) preloadImage(cardImg)
       return (
         <div {...attrs} className={`${attrs.className} b-card b-card--${media?.url ? pos : 'none'}`}>
           {media?.url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="b-card-media" src={media.url} srcSet={srcSetOf(media)} sizes={srcSetOf(media) ? '(max-width: 767px) 100vw, 600px' : undefined} alt={media.alt ?? ''} loading="lazy" />
+            <img className="b-card-media" {...cardImg} alt={media.alt ?? ''} />
           )}
           <div className="b-card-body">{children}</div>
         </div>
@@ -348,7 +353,7 @@ export const LAYOUT_BLOCKS: BlockDefinition[] = [
             <a className="b-header-brand" href={safeHref(node.props.brandHref) ?? '/'}>
               {logo?.url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logo.url} alt={logo.alt ?? ''} />
+                <img src={logo.url} srcSet={srcSetOf(logo)} sizes="160px" width={logo.width || undefined} height={logo.height || undefined} decoding="async" alt={logo.alt ?? ''} />
               )}
               {text(node.props.brand)}
             </a>

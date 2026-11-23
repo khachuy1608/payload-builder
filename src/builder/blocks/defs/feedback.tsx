@@ -23,7 +23,8 @@ import {
 } from 'lucide-react'
 import { genId } from '../../tree'
 import type { BuilderNode, MediaValue } from '../../types'
-import { bool, Icon, items, num, safeColor, safeHref, srcSetOf, text } from '../helpers'
+import { bool, Icon, items, num, safeColor, safeHref, text } from '../helpers'
+import { bestUrl, imgAttrs, sizesWidth } from '../../images'
 import { isViewOpen } from '../../viewState'
 import type { BlockDefinition } from '../types'
 
@@ -218,7 +219,7 @@ export const FEEDBACK_BLOCKS: BlockDefinition[] = [
             <span key={i} className="b-avatar" title={text(p.name)}>
               {p.media?.url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.media.url} alt={text(p.name)} />
+                <img {...imgAttrs(p.media, { sizes: `${size}px` })} alt={text(p.name)} />
               ) : (
                 text(p.initials, text(p.name).slice(0, 2)).slice(0, 2).toUpperCase()
               )}
@@ -257,7 +258,7 @@ export const FEEDBACK_BLOCKS: BlockDefinition[] = [
         <span {...attrs} className={`${attrs.className} b-avatar-one b-avatar-one--${text(node.props.shape, 'circle')}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }} title={name || undefined}>
           {media?.url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={media.url} srcSet={srcSetOf(media)} sizes={`${size}px`} alt={name || media.alt || ''} loading="lazy" />
+            <img {...imgAttrs(media, { sizes: `${size}px` })} alt={name || media.alt || ''} />
           ) : (
             <span aria-hidden>{initials || '?'}</span>
           )}
@@ -737,12 +738,15 @@ export const FEEDBACK_BLOCKS: BlockDefinition[] = [
             <span>{mode === 'editor' ? 'Thêm ảnh ở panel bên phải' : ''}</span>
           </div>
         )
+      // ô lưới: chiều rộng ≈ khung / số cột (mobile giữ số cột)
+      const cols = Math.max(1, num(node.props.columns, 3))
+      const thumbSizes = `(max-width: 767px) ${Math.ceil(100 / cols)}vw, ${Math.ceil(sizesWidth(node) / cols)}px`
       return (
         <div {...attrs} className={`${attrs.className} b-gallery`} data-lightbox="" style={{ gridTemplateColumns: `repeat(${num(node.props.columns, 3)}, minmax(0,1fr))`, gap: num(node.props.gap, 8) }}>
           {images.map((it, i) => (
-            <button key={i} type="button" className="b-gallery-item" data-lightbox-item="" data-src={it.media!.url} data-caption={text(it.caption)} aria-label={text(it.caption) || `Ảnh ${i + 1}`}>
+            <button key={i} type="button" className="b-gallery-item" data-lightbox-item="" data-src={bestUrl(it.media)} data-caption={text(it.caption)} aria-label={text(it.caption) || `Ảnh ${i + 1}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.media!.url} alt={text(it.caption) || it.media!.alt || ''} loading="lazy" />
+              <img {...imgAttrs(it.media, { sizes: thumbSizes })} alt={text(it.caption) || it.media!.alt || ''} />
             </button>
           ))}
           {mode === 'editor' && isViewOpen(node, mode) && (
@@ -756,7 +760,7 @@ export const FEEDBACK_BLOCKS: BlockDefinition[] = [
               </span>
               <figure>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={images[0].media!.url} alt="" />
+                <img src={bestUrl(images[0].media)} alt="" />
                 {text(images[0].caption) && <figcaption>{text(images[0].caption)}</figcaption>}
               </figure>
               <span className="b-lightbox-nav b-lightbox-next" aria-hidden>

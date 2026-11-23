@@ -12,6 +12,7 @@ import { hasOwnedSources, loadDataForTree } from './data'
 import { pageLayoutFrom, sitePartsFrom, withSiteParts } from '../builder/siteParts'
 import { PAGES_TAG } from './revalidate'
 import { loadThemeForPage } from './themes'
+import { refreshMedia } from './mediaRefresh'
 import { DEFAULT_LOCALE, isLocale, type LocaleCode } from './locale'
 import { type PageSeo, pageSeoFrom, type SiteInfo, siteInfoFrom } from './seo'
 
@@ -77,7 +78,11 @@ async function fetchPage(slug: string, draft: boolean, param?: string, params: U
   const settings = (await payload.findGlobal({ slug: 'site-settings', depth: 1, overrideAccess: true, locale, fallbackLocale: DEFAULT_LOCALE }).catch(() => null)) as Record<string, unknown> | null
   // header/footer toàn site chèn vào cây trước khi nạp block và dữ liệu
   content.root = withSiteParts(content.root, sitePartsFrom(settings), pageLayoutFrom(doc as unknown as Record<string, unknown>))
-  const [blocks, theme] = await Promise.all([loadBlocksForContent(payload, content, locale), loadThemeForPage(payload, doc.theme)])
+  const [rawBlocks, theme] = await Promise.all([loadBlocksForContent(payload, content, locale), loadThemeForPage(payload, doc.theme)])
+  // ảnh trong trang/My Block: dùng dữ liệu Media mới nhất (cỡ ảnh, alt) thay cho bản chụp lúc chọn
+  const refreshed = await refreshMedia(payload, content.root, rawBlocks)
+  content.root = refreshed.root
+  const blocks = refreshed.blocks
   // nguồn dữ liệu có thể nằm trong My Block liên kết -> thu thập trên cây đã triển khai
   const resolvedTree = resolveRefs(content.root, (id) => blocks.get(id))
   const hasOwned = hasOwnedSources(payload, resolvedTree)

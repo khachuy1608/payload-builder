@@ -17,11 +17,13 @@ export const Media: CollectionConfig = {
     staticDir: 'media',
     // ảnh, video và tài liệu (PDF, Excel, Word, CSV…) cho block Xem file
     mimeTypes: ['image/*', 'video/mp4', 'video/webm', ...DOCUMENT_MIME_TYPES],
-    // Ảnh tối ưu: sinh sẵn 3 cỡ WebP, block Image/Card/Avatar dùng srcset
+    // Ảnh tối ưu: sinh sẵn 4 cỡ WebP, block Image/Card/Avatar dùng srcset
     imageSizes: [
       { name: 'thumbnail', width: 400, formatOptions: { format: 'webp', options: { quality: 80 } } },
       { name: 'card', width: 800, formatOptions: { format: 'webp', options: { quality: 80 } } },
       { name: 'large', width: 1600, formatOptions: { format: 'webp', options: { quality: 82 } } },
+      // ảnh tràn màn hình trên màn hình nét cao (1440px x2); ảnh gốc nhỏ hơn thì không sinh
+      { name: 'xlarge', width: 2400, formatOptions: { format: 'webp', options: { quality: 78 } } },
     ],
     adminThumbnail: 'thumbnail',
   },

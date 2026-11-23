@@ -31,7 +31,8 @@ import { FEEDBACK_BLOCKS } from './blocks/defs/feedback'
 import { FILE_BLOCKS } from './blocks/defs/files'
 import { FORM_BLOCKS } from './blocks/defs/forms'
 import { LAYOUT_BLOCKS } from './blocks/defs/layout'
-import { bool, Icon, num, parseYouTubeId, safeHref, srcSetOf } from './blocks/helpers'
+import { bool, Icon, num, parseYouTubeId, safeHref } from './blocks/helpers'
+import { imgAttrs, isPriority, preloadImage, sizesFor } from './images'
 import type { BlockDefinition, RenderProps } from './blocks/types'
 import { TabsRender } from './blocks/TabsRender'
 import type { RefError } from './refs'
@@ -311,24 +312,31 @@ const BLOCK_LIST: BlockDefinition[] = [
       { type: 'media', prop: 'media', label: 'Ảnh' },
       { type: 'text', prop: 'alt', label: 'Mô tả ảnh (alt)', help: 'Để trống sẽ dùng alt trong thư viện media' },
       { type: 'url', prop: 'href', label: 'Liên kết khi bấm (tuỳ chọn)' },
+      {
+        type: 'select',
+        prop: 'loading',
+        label: 'Cách tải ảnh',
+        options: [
+          { value: 'auto', label: 'Tự động – ảnh đầu trang tải ngay, còn lại tải khi cuộn tới' },
+          { value: 'eager', label: 'Tải ngay (ảnh lớn đầu trang / banner)' },
+          { value: 'lazy', label: 'Tải khi cuộn tới' },
+        ],
+      },
     ],
     styleGroups: ['size', 'media', 'spacing', 'border', 'effects', 'child'],
     Render: ({ node, attrs, mode }) => {
       const media = node.props.media && typeof node.props.media === 'object' ? (node.props.media as MediaValue) : null
       if (!media?.url) return mode === 'editor' ? <Placeholder attrs={attrs} label={typeof node.props.media === 'string' ? `Ảnh từ dữ liệu: ${node.props.media}` : 'Chọn ảnh ở panel bên phải'} icon={ImageIcon} /> : null
+      const priority = mode === 'live' && isPriority(node)
+      const attrsImg = imgAttrs(media, { sizes: sizesFor(node), priority, lazy: mode === 'live' })
+      if (priority) preloadImage(attrsImg)
       const img = (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           {...attrs}
           className={attrs.className}
-          src={media.url}
-          srcSet={srcSetOf(media)}
-          sizes={srcSetOf(media) ? '(max-width: 767px) 100vw, 1200px' : undefined}
+          {...attrsImg}
           alt={text(node.props.alt) || media.alt || ''}
-          width={media.width}
-          height={media.height}
-          loading="lazy"
-          decoding="async"
         />
       )
       const href = safeHref(node.props.href)

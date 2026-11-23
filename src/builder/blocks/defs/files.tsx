@@ -8,6 +8,7 @@ import { canConvertToPdf, canPreviewOnServer, FILE_KIND_LABEL, type FileKind, fi
 import type { MediaValue } from '../../types'
 import { bool, Icon, num, Placeholder, text } from '../helpers'
 import type { BlockDefinition } from '../types'
+import { imgAttrs, sizesFor } from '../../images'
 
 const KIND_ICON: Record<FileKind, string> = {
   pdf: 'fileText',
@@ -74,7 +75,7 @@ export const FILE_BLOCKS: BlockDefinition[] = [
       if (kind === 'pdf') body = <iframe className="b-file-frame" src={`${src}#view=FitH`} title={name} loading="lazy" />
       else if (kind === 'image')
         // eslint-disable-next-line @next/next/no-img-element
-        body = <img className="b-file-img" src={src} alt={media?.alt || name} loading="lazy" />
+        body = <img className="b-file-img" {...(media?.url === src ? imgAttrs(media, { sizes: sizesFor(node, 960) }) : { src, loading: 'lazy' as const })} alt={media?.alt || name} />
       else if (kind === 'video') body = <video className="b-file-media" src={src} controls preload="metadata" />
       else if (kind === 'audio') body = <audio className="b-file-audio" src={src} controls preload="metadata" />
       else if (viaServer) body = <div key={src} className="b-file-view" data-file-mount="" data-header={bool(node.props.header, true) ? '1' : '0'} aria-live="polite" />
