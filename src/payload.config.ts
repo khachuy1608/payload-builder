@@ -3,7 +3,7 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vi } from '@payloadcms/translations/languages/vi'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type CollectionConfig, type GlobalConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 import { Comments } from './collections/Comments'
@@ -34,11 +34,24 @@ import { seed } from './seed'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+/** Hỏi trước khi đổi ngôn ngữ nội dung lúc còn thay đổi chưa lưu (components/admin/LocaleGuard.tsx) */
+const LOCALE_GUARD = '/components/admin/LocaleGuard#LocaleGuard'
+function withLocaleGuard(c: CollectionConfig): CollectionConfig {
+  const edit = c.admin?.components?.edit ?? {}
+  return { ...c, admin: { ...c.admin, components: { ...c.admin?.components, edit: { ...edit, beforeDocumentControls: [LOCALE_GUARD, ...(edit.beforeDocumentControls ?? [])] } } } }
+}
+function withGlobalLocaleGuard(g: GlobalConfig): GlobalConfig {
+  const el = g.admin?.components?.elements ?? {}
+  return { ...g, admin: { ...g.admin, components: { ...g.admin?.components, elements: { ...el, beforeDocumentControls: [LOCALE_GUARD, ...(el.beforeDocumentControls ?? [])] } } } }
+}
+
 export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' – Page Builder' },
+    // ngày giờ kiểu Việt Nam (mặc định Payload: “tháng 11 23 2026, 4:08 AM”)
+    dateFormat: 'dd/MM/yyyy HH:mm',
     // trang đăng nhập & thương hiệu admin (logo/tên lấy từ Cài đặt site) – giao diện ở app/(payload)/custom.css
     components: {
       graphics: { Logo: '/components/admin/Brand#BrandLogo', Icon: '/components/admin/Brand#BrandIcon' },
@@ -62,12 +75,13 @@ export default buildConfig({
       vi: {
         authentication: { apiKey: 'Khoá API' },
         fields: { block: 'Khối', blocks: 'khối', blockType: 'Loại khối' },
-        general: { collections: 'Bộ sưu tập' },
+        // ô Có/Không trong danh sách: “Đúng/Sai” đọc như kết quả kiểm tra
+        general: { collections: 'Bộ sưu tập', true: 'Có', false: 'Không' },
       },
     },
   },
   // thứ tự = thứ tự nhóm trên menu admin: Website → Nội dung → Khách hàng & Form → Hệ thống
-  collections: [Pages, MyBlocks, Media, Themes, StylePresets, Redirects, Comments, ...CONTENT_COLLECTIONS, Customers, Bookings, FormSubmissions, FormUploads, Users],
+  collections: [Pages, MyBlocks, Media, Themes, StylePresets, Redirects, Comments, ...CONTENT_COLLECTIONS, Customers, Bookings, FormSubmissions, FormUploads, Users].map(withLocaleGuard),
   editor: lexicalEditor(),
   // Đa ngôn ngữ: trường localized có bản riêng cho từng ngôn ngữ, thiếu thì fallback về mặc định
   localization: { locales: LOCALES.map((l) => ({ code: l.code, label: l.label })), defaultLocale: DEFAULT_LOCALE, fallback: true },
@@ -109,7 +123,7 @@ export default buildConfig({
       },
     },
   ],
-  globals: [SiteSettings],
+  globals: [SiteSettings].map(withGlobalLocaleGuard),
   jobs: {
     tasks: [],
     // chạy job đã tới hạn (lên lịch xuất bản) mỗi phút ngay trong tiến trình Next; tắt bằng PAYLOAD_RUN_JOBS=false (nếu chạy worker riêng)

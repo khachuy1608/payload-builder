@@ -1,11 +1,15 @@
 'use client'
 
-import { useDocumentInfo } from '@payloadcms/ui'
+import { useDocumentInfo, useLocale } from '@payloadcms/ui'
+import { DEFAULT_LOCALE } from '@/lib/locale'
 
 /** Nút trong sidebar khi sửa một Trang hoặc My Block ở admin: mở Visual Builder */
 export function OpenBuilderButton() {
   const { id, collectionSlug } = useDocumentInfo()
   const isBlock = collectionSlug === 'my-blocks'
+  // mở builder ở đúng ngôn ngữ đang sửa trong admin
+  const { code } = useLocale()
+  const q = code && code !== DEFAULT_LOCALE ? `?locale=${encodeURIComponent(code)}` : ''
 
   if (!id) {
     return (
@@ -17,7 +21,7 @@ export function OpenBuilderButton() {
 
   return (
     <div style={{ marginBottom: 24 }}>
-      <a href={isBlock ? `/builder/block/${id}` : `/builder/${id}`} className="pb-open-builder">
+      <a href={`${isBlock ? `/builder/block/${id}` : `/builder/${id}`}${q}`} className="pb-open-builder">
         ✦ Mở Visual Builder
       </a>
     </div>

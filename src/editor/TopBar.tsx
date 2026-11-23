@@ -159,6 +159,8 @@ function LocaleSwitch() {
   if (LOCALES.length < 2) return null
   const change = (code: string) => {
     if (useEditor.getState().dirty && !confirm('Có thay đổi chưa lưu. Đổi ngôn ngữ sẽ bỏ các thay đổi này?')) return
+    // đã đồng ý bỏ thay đổi: không hỏi lần nữa ở beforeunload
+    useEditor.setState({ dirty: false })
     const url = new URL(window.location.href)
     url.searchParams.set('locale', code)
     window.location.href = url.toString()

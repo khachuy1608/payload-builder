@@ -22,7 +22,8 @@ export const Pages: CollectionConfig = {
     group: 'Trang web',
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
-    preview: (doc) => `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/preview/enter?slug=${encodeURIComponent(String(doc?.slug ?? ''))}`,
+    // xem thử đúng ngôn ngữ đang sửa trong admin
+    preview: (doc, { locale }) => `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/preview/enter?slug=${encodeURIComponent(String(doc?.slug ?? ''))}${locale ? `&locale=${encodeURIComponent(locale)}` : ''}`,
   },
   access: {
     read: readPublishedOrLoggedIn,
