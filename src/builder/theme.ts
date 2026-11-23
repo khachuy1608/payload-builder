@@ -113,7 +113,7 @@ export const COLOR_TOKEN_LABELS: Record<string, string> = {
   surface: 'Nền phụ',
   border: 'Viền',
 }
-export const FONT_TOKEN_LABELS: Record<string, string> = { heading: 'Font tiêu đề', body: 'Font nội dung', mono: 'Font mono' }
+export const FONT_TOKEN_LABELS: Record<string, string> = { heading: 'Font tiêu đề', body: 'Font nội dung', mono: 'Font đơn cách (mono)' }
 export const RADIUS_TOKEN_LABELS: Record<string, string> = { sm: 'Bo góc nhỏ', md: 'Bo góc vừa', lg: 'Bo góc lớn' }
 export const BUTTON_TOKEN_LABELS: Record<string, string> = { radius: 'Bo góc nút', weight: 'Độ đậm chữ nút', transform: 'Kiểu chữ nút' }
 

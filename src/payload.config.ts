@@ -1,7 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { en } from '@payloadcms/translations/languages/en'
 import { vi } from '@payloadcms/translations/languages/vi'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -49,12 +48,24 @@ export default buildConfig({
       beforeNavLinks: ['/components/admin/Nav#NavHeader'],
       afterNavLinks: ['/components/admin/Nav#NavUser'],
       // theme toàn admin: font (provider) + lời chào/số liệu ở Tổng quan; CSS ở app/(payload)/admin-theme.css
-      providers: ['/components/admin/Fonts#AdminFonts'],
+      providers: ['/components/admin/Fonts#AdminFonts', '/components/admin/CheckboxTitles#CheckboxTitles'],
       beforeDashboard: ['/components/admin/Dashboard#DashboardWelcome'],
     },
   },
   // admin tiếng Việt (vẫn chọn được tiếng Anh trong Tài khoản)
-  i18n: { supportedLanguages: { vi, en }, fallbackLanguage: 'vi' },
+  // Admin chỉ tiếng Việt: nhãn của site đều là tiếng Việt, nếu cho chọn tiếng Anh (theo ngôn ngữ trình duyệt)
+  // thì khung admin tiếng Anh lẫn nhãn tiếng Việt. Bổ sung vài chuỗi Payload chưa dịch.
+  i18n: {
+    supportedLanguages: { vi },
+    fallbackLanguage: 'vi',
+    translations: {
+      vi: {
+        authentication: { apiKey: 'Khoá API' },
+        fields: { block: 'Khối', blocks: 'khối', blockType: 'Loại khối' },
+        general: { collections: 'Bộ sưu tập' },
+      },
+    },
+  },
   // thứ tự = thứ tự nhóm trên menu admin: Website → Nội dung → Khách hàng & Form → Hệ thống
   collections: [Pages, MyBlocks, Media, Themes, StylePresets, Redirects, Comments, ...CONTENT_COLLECTIONS, Customers, Bookings, FormSubmissions, FormUploads, Users],
   editor: lexicalEditor(),

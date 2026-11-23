@@ -30,6 +30,7 @@ import { DashboardWelcome as DashboardWelcome_16b88e9b8c48e393fa86591406efd08f }
 import { LoginAside as LoginAside_e84d66e7291b534a34ae52b16c5cfc3b } from '../../../components/admin/LoginAside'
 import { NavHeader as NavHeader_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { AdminFonts as AdminFonts_95a9374df274076d267f23f8512d7c1a } from '../../../components/admin/Fonts'
+import { CheckboxTitles as CheckboxTitles_9f85bf42e69773b9a4a1bf4da966ff08 } from '../../../components/admin/CheckboxTitles'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -66,5 +67,6 @@ export const importMap = {
   "/components/admin/LoginAside#LoginAside": LoginAside_e84d66e7291b534a34ae52b16c5cfc3b,
   "/components/admin/Nav#NavHeader": NavHeader_965175d01b56876a09418037afb35340,
   "/components/admin/Fonts#AdminFonts": AdminFonts_95a9374df274076d267f23f8512d7c1a,
+  "/components/admin/CheckboxTitles#CheckboxTitles": CheckboxTitles_9f85bf42e69773b9a4a1bf4da966ff08,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

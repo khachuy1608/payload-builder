@@ -30,7 +30,7 @@ export async function DashboardWelcome({ payload, user }: Props) {
     { label: 'Trang', href: `${admin}/collections/pages`, slug: 'pages' as CollectionSlug },
     { label: 'Bài viết', href: `${admin}/collections/posts`, slug: 'posts' as CollectionSlug },
     { label: 'Bài gửi form', href: `${admin}/collections/form-submissions`, slug: 'form-submissions' as CollectionSlug, where: { createdAt: { greater_than: weekAgo } }, hint: '7 ngày qua' },
-    { label: 'Media', href: `${admin}/collections/media`, slug: 'media' as CollectionSlug },
+    { label: 'Thư viện media', href: `${admin}/collections/media`, slug: 'media' as CollectionSlug },
   ]
   const values = await Promise.all(stats.map((s) => count(payload, user, s.slug, s.where)))
   const u = user as { name?: string | null; email?: string | null; role?: string | null } | null | undefined

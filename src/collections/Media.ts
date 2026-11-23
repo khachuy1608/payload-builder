@@ -5,8 +5,8 @@ import { DOCUMENT_MIME_TYPES } from '../builder/files'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'Media', plural: 'Media' },
-  admin: { group: 'Website' },
+  labels: { singular: 'Tệp media', plural: 'Thư viện media' },
+  admin: { group: 'Trang web' },
   access: {
     read: () => true,
     create: canEdit,

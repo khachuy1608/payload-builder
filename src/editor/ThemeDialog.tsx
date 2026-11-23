@@ -411,7 +411,7 @@ function TextStylesEditor({ styles, onChange }: { styles: TextStyle[]; onChange:
                   <option value="">Kế thừa</option>
                   <option value="var(--font-heading)">Font tiêu đề</option>
                   <option value="var(--font-body)">Font nội dung</option>
-                  <option value="var(--font-mono)">Font mono</option>
+                  <option value="var(--font-mono)">Font đơn cách (mono)</option>
                 </select>
               </label>
               <label className="ed-field">

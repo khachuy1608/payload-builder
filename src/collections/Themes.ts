@@ -17,9 +17,9 @@ const text = (name: string, label: string, defaultValue: string, description?: s
 
 export const Themes: CollectionConfig = {
   slug: 'themes',
-  labels: { singular: 'Theme', plural: 'Themes' },
+  labels: { singular: 'Theme', plural: 'Theme' },
   admin: {
-    group: 'Website',
+    group: 'Trang web',
     useAsTitle: 'name',
     defaultColumns: ['name', 'isPreset', 'owner', 'updatedAt'],
     description: 'Bộ màu, font, bo góc và kiểu nút cho cả site. Theme preset chỉ đọc – hãy nhân bản trong Visual Builder để chỉnh.',
@@ -37,9 +37,9 @@ export const Themes: CollectionConfig = {
     },
     {
       name: 'fonts',
-      label: 'Font',
+      label: 'Phông chữ',
       type: 'group',
-      fields: Object.entries(FONT_TOKEN_LABELS).map(([k, label]) => text(k, label, defaultTheme.fonts[k], 'Font stack CSS')),
+      fields: Object.entries(FONT_TOKEN_LABELS).map(([k, label]) => text(k, label, defaultTheme.fonts[k], 'Danh sách font CSS, ví dụ "Inter", sans-serif')),
     },
     {
       name: 'fontUrl',

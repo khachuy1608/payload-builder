@@ -149,7 +149,7 @@ export const STYLE_GROUPS: Record<string, StyleGroup> = {
         key: 'fontFamily',
         label: 'Font',
         kind: 'select',
-        options: opt(['var(--font-heading)', 'Font tiêu đề'], ['var(--font-body)', 'Font nội dung'], ['var(--font-mono)', 'Font mono'], ['inherit', 'Kế thừa']),
+        options: opt(['var(--font-heading)', 'Font tiêu đề'], ['var(--font-body)', 'Font nội dung'], ['var(--font-mono)', 'Font đơn cách (mono)'], ['inherit', 'Kế thừa']),
       },
       { key: 'fontSize', label: 'Cỡ chữ', kind: 'unit', placeholder: '16px' },
       {

@@ -336,15 +336,15 @@ export interface Theme {
   };
   fonts: {
     /**
-     * Font stack CSS
+     * Danh sách font CSS, ví dụ "Inter", sans-serif
      */
     heading: string;
     /**
-     * Font stack CSS
+     * Danh sách font CSS, ví dụ "Inter", sans-serif
      */
     body: string;
     /**
-     * Font stack CSS
+     * Danh sách font CSS, ví dụ "Inter", sans-serif
      */
     mono: string;
   };

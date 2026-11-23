@@ -19,7 +19,7 @@ export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'Trang', plural: 'Trang' },
   admin: {
-    group: 'Website',
+    group: 'Trang web',
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     preview: (doc) => `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/preview/enter?slug=${encodeURIComponent(String(doc?.slug ?? ''))}`,
@@ -71,7 +71,7 @@ export const Pages: CollectionConfig = {
         { name: 'metaDescription', label: 'Mô tả (meta description)', type: 'textarea', maxLength: 320, localized: true },
         { name: 'ogImage', label: 'Ảnh chia sẻ (Open Graph)', type: 'upload', relationTo: 'media' },
         { name: 'noIndex', label: 'Không cho máy tìm kiếm lập chỉ mục (noindex)', type: 'checkbox', defaultValue: false },
-        { name: 'canonical', label: 'Canonical URL', type: 'text' },
+        { name: 'canonical', label: 'URL chính tắc (canonical)', type: 'text' },
       ],
     },
     {
