@@ -20,7 +20,7 @@ function Icon({ d }: { d: string }) {
 export function NavShortcuts({ adminRoute, canCreate }: { adminRoute: string; canCreate: boolean }) {
   const pathname = usePathname()
   const home = pathname === adminRoute || pathname === `${adminRoute}/`
-  const create = `${adminRoute}/collections/pages/create`
+  const create = '/builder/new'
   return (
     <div className="pb-nav-shortcuts">
       <Link href={adminRoute} className={`pb-nav-shortcut${home ? ' is-active' : ''}`} aria-current={home ? 'page' : undefined} prefetch={false}>
@@ -28,10 +28,11 @@ export function NavShortcuts({ adminRoute, canCreate }: { adminRoute: string; ca
         <span>Tổng quan</span>
       </Link>
       {canCreate && (
-        <Link href={create} className={`pb-nav-shortcut${pathname === create ? ' is-active' : ''}`} prefetch={false}>
+        // mở thẳng Visual Builder (khác layout gốc của admin -> thẻ a thường)
+        <a href={create} className="pb-nav-shortcut">
           <Icon d={ICONS.plus} />
           <span>Thêm trang</span>
-        </Link>
+        </a>
       )}
       <a href="/" target="_blank" rel="noopener noreferrer" className="pb-nav-shortcut">
         <Icon d={ICONS.external} />

@@ -1165,15 +1165,21 @@ function PageSettings() {
   const kind = useEditor((s) => s.kind)
   const title = useEditor((s) => s.title)
   const slug = useEditor((s) => s.slug)
+  const auto = useEditor((s) => s.autoMeta)
   const setMeta = useEditor((s) => s.setMeta)
+  // tự sửa tiêu đề/slug: thôi tự đặt theo nội dung (máy chủ cũng nhận ra khi lưu)
+  const manual = (patch: { title?: string; slug?: string }) => {
+    setMeta(patch)
+    useEditor.getState().setAutoMeta(false)
+  }
   if (kind === 'block') return <BlockSettings />
   return (
     <div className="ed-fields">
-      <Field label="Tiêu đề trang">
-        <input className="ed-input" value={title} onChange={(e) => setMeta({ title: e.target.value })} />
+      <Field label="Tiêu đề trang" help={auto ? 'Tự đặt theo tiêu đề (heading) đầu tiên trên trang khi lưu. Gõ vào đây để tự đặt tên.' : undefined}>
+        <input className="ed-input" value={title} onChange={(e) => manual({ title: e.target.value })} />
       </Field>
-      <Field label="Đường dẫn (slug)" help={slug === 'home' ? 'Đây là trang chủ (/)' : `/${slug}`}>
-        <input className="ed-input" value={slug} onChange={(e) => setMeta({ slug: e.target.value })} onBlur={(e) => setMeta({ slug: slugify(e.target.value) })} />
+      <Field label="Đường dẫn (slug)" help={`${slug === 'home' ? 'Đây là trang chủ (/)' : `/${slug}`}${auto ? ' · tự đặt theo tiêu đề cho tới khi xuất bản' : ''}`}>
+        <input className="ed-input" value={slug} onChange={(e) => manual({ slug: e.target.value })} onBlur={(e) => setMeta({ slug: slugify(e.target.value) })} />
       </Field>
       <ThemeField />
       <LayoutField />

@@ -48,6 +48,7 @@ export default async function BuilderPage({ params, searchParams }: Args) {
         },
         id: String(page.id),
         title: page.title,
+        autoMeta: !!page.autoMeta,
         slug: page.slug,
         status: page._status === 'published' ? 'published' : 'draft',
         content: normalizeContent(page.content),

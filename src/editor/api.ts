@@ -55,7 +55,12 @@ export async function savePage(publish: boolean): Promise<boolean> {
     })
     if (!res.ok) throw new Error(await readError(res))
     const { doc } = await res.json()
-    if (doc?.slug && doc.slug !== s.slug) useEditor.getState().setMeta({ slug: doc.slug })
+    // tiêu đề/slug có thể được máy chủ tự đặt theo nội dung (trang tạo từ builder)
+    const meta: { title?: string; slug?: string } = {}
+    if (typeof doc?.title === 'string' && doc.title !== s.title) meta.title = doc.title
+    if (doc?.slug && doc.slug !== s.slug) meta.slug = doc.slug
+    if (meta.title !== undefined || meta.slug !== undefined) useEditor.getState().setMeta(meta)
+    useEditor.getState().setAutoMeta(!!doc?.autoMeta)
     useEditor.getState().markSaved(publish ? 'published' : 'draft')
     useEditor.getState().setVersionNote('')
     useEditor.getState().toast('success', publish ? 'Đã xuất bản.' : 'Đã lưu bản nháp.')

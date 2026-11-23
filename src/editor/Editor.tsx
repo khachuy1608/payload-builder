@@ -40,6 +40,7 @@ export interface EditorInitial {
   layout?: Partial<PageLayout>
   role?: Role
   locale?: string
+  autoMeta?: boolean
 }
 
 export function Editor({ initial }: { initial: EditorInitial }) {
@@ -63,6 +64,7 @@ export function Editor({ initial }: { initial: EditorInitial }) {
       layout: initial.layout,
       role: initial.role,
       locale: initial.locale,
+      autoMeta: initial.autoMeta,
     })
     ready.current = true
   }

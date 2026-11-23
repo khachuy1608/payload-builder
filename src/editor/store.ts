@@ -118,6 +118,8 @@ export interface EditorState {
   pageId: string
   title: string
   slug: string
+  /** Tiêu đề/slug đang tự đặt theo heading đầu tiên (trang tạo thẳng từ builder) */
+  autoMeta: boolean
   status: SaveStatus
   /** Phạm vi của block đang sửa (kind = block) */
   scope: BlockScope
@@ -231,6 +233,7 @@ export interface EditorActions {
     layout?: Partial<PageLayout>
     role?: Role
     locale?: string
+    autoMeta?: boolean
   }): void
   setUiTheme(theme: 'light' | 'dark'): void
   openShortcuts(open: boolean): void
@@ -253,6 +256,7 @@ export interface EditorActions {
   setStyleState(state: StyleState): void
   setLeftTab(tab: EditorState['leftTab']): void
   setMeta(patch: { title?: string; slug?: string; scope?: BlockScope }): void
+  setAutoMeta(on: boolean): void
 
   // ----- My Blocks -----
   setBlocks(list: MyBlock[]): void
@@ -400,6 +404,7 @@ export const useEditor = create<Store>()(
       pageId: '',
       title: '',
       slug: '',
+      autoMeta: false,
       status: 'draft',
       scope: 'private',
       readOnly: false,
@@ -464,6 +469,7 @@ export const useEditor = create<Store>()(
           s.pageId = data.pageId
           s.title = data.title
           s.slug = data.slug
+          s.autoMeta = data.autoMeta ?? false
           s.status = data.status
           s.scope = data.scope ?? 'private'
           s.readOnly = data.readOnly ?? false
@@ -524,6 +530,10 @@ export const useEditor = create<Store>()(
           if (patch.slug !== undefined) s.slug = patch.slug
           if (patch.scope !== undefined) s.scope = patch.scope
           s.dirty = true
+        }),
+      setAutoMeta: (on) =>
+        set((s) => {
+          s.autoMeta = on
         }),
 
       // ----- My Blocks -----

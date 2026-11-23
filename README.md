@@ -53,7 +53,7 @@ npm run dev                   # http://localhost:3000
 ### Sau khi chạy
 
 1. Mở `http://localhost:3000/admin` và tạo tài khoản quản trị đầu tiên.
-2. Vào **Trang → Trang chủ**, bấm **✦ Mở Visual Builder** ở sidebar.
+2. Vào **Trang → Trang chủ**, bấm **✦ Mở Visual Builder** ở sidebar. Trang mới: bấm **Tạo mới** (danh sách Trang), **Thêm trang** (menu) hoặc nút tạo trang ở Tổng quan – mở thẳng Visual Builder (`/builder/new`), không cần điền form trước. Tiêu đề tạm là “Trang mới”; mỗi lần lưu, tiêu đề tự đặt theo heading đầu tiên (ưu tiên h1) và slug theo tiêu đề (thêm `-2`, `-3`… nếu trùng). Đã xuất bản thì slug giữ nguyên; tự sửa tiêu đề/slug trong **Cài đặt trang** hay ở admin thì thôi tự đặt.
 3. Kéo phần tử vào trang và chỉnh sửa, sau đó bấm **Lưu nháp**, **Xem trước** hoặc **Xuất bản**.
 4. Chọn một phần tử rồi bấm nút **🔖 Lưu thành My Block** trên thanh công cụ của nó. Mở tab **My Blocks** ở panel trái để kéo block vào trang khác.
 5. Bấm **Cài đặt trang** (khi chưa chọn phần tử nào) → **Quản lý theme…** để đổi theme của site hoặc ghi đè theme cho trang.
@@ -382,7 +382,7 @@ Không cần viết UI cho panel: editor tự sinh control từ `contentControls
 
 ## Kiểm thử
 
-- **E2E tính năng** (`npm run e2e:features`, chạy trong CI sau smoke, tự tạo dữ liệu nên chạy được trên DB trống): `e2e/lists.mjs` (danh sách cập nhật tại chỗ, Back/Forward), `e2e/files.mjs` (Xem file: Excel/Word/CSV/PDF/ZIP/PowerPoint, thư viện lọc theo loại), `e2e/images.mjs` (cỡ WebP, srcset đúng cỡ desktop/điện thoại, ảnh đầu trang ưu tiên, lazy, không tải ảnh gốc, lightbox), `e2e/admin-locale.mjs` (đổi ngôn ngữ nội dung trong admin: hỏi trước khi bỏ thay đổi chưa lưu, bản en không đụng bản vi, nút builder/xem thử giữ ngôn ngữ, ngày dd/MM/yyyy), `e2e/editor.mjs` (trạng thái Đóng/Mở, chế độ chuột, bình luận: neo vị trí, avatar, @nhắc tên, tự cập nhật, badge). Tiện ích chung ở `e2e/lib.mjs`; `npm run e2e:all` = smoke + tính năng. Dùng `PW_CHROMIUM=<đường dẫn chromium>` nếu không cài trình duyệt của Playwright.
+- **E2E tính năng** (`npm run e2e:features`, chạy trong CI sau smoke, tự tạo dữ liệu nên chạy được trên DB trống): `e2e/lists.mjs` (danh sách cập nhật tại chỗ, Back/Forward), `e2e/files.mjs` (Xem file: Excel/Word/CSV/PDF/ZIP/PowerPoint, thư viện lọc theo loại), `e2e/images.mjs` (cỡ WebP, srcset đúng cỡ desktop/điện thoại, ảnh đầu trang ưu tiên, lazy, không tải ảnh gốc, lightbox), `e2e/admin-locale.mjs` (đổi ngôn ngữ nội dung trong admin: hỏi trước khi bỏ thay đổi chưa lưu, bản en không đụng bản vi, nút builder/xem thử giữ ngôn ngữ, ngày dd/MM/yyyy), `e2e/new-page.mjs` (Tạo mới mở thẳng builder, tiêu đề/slug tự đặt theo heading, slug không trùng, giữ slug khi đã xuất bản), `e2e/editor.mjs` (trạng thái Đóng/Mở, chế độ chuột, bình luận: neo vị trí, avatar, @nhắc tên, tự cập nhật, badge). Tiện ích chung ở `e2e/lib.mjs`; `npm run e2e:all` = smoke + tính năng. Dùng `PW_CHROMIUM=<đường dẫn chromium>` nếu không cài trình duyệt của Playwright.
 ```bash
 npm test          # unit test lõi: cây, CSS, validate, sanitize, My Blocks, theme/token, data binding, presets, SEO, diff, access, rich text, tải thêm
 npm run typecheck

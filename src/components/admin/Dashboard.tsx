@@ -45,7 +45,7 @@ export async function DashboardWelcome({ payload, user }: Props) {
         </div>
         <div className="pb-dash__actions">
           {u?.role !== 'viewer' && (
-            <a className="pb-dash__btn pb-dash__btn--primary" href={`${admin}/collections/pages/create`}>
+            <a className="pb-dash__btn pb-dash__btn--primary" href="/builder/new">
               + Thêm trang
             </a>
           )}

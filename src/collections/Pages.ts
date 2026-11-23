@@ -1,7 +1,8 @@
-import type { Access, CollectionConfig, FieldHook } from 'payload'
+import type { Access, CollectionBeforeChangeHook, CollectionConfig, FieldHook } from 'payload'
 import { APIError } from 'payload'
 import { ContentValidationError, validateContent } from '../builder/validate'
 import { canEdit, isStaffUser } from '../lib/access'
+import { titleFromContent, uniqueSlug } from '../lib/autoMeta'
 import { revalidatePages } from '../lib/revalidate'
 import { RESERVED_SLUGS, slugify } from '../lib/slug'
 
@@ -9,10 +10,32 @@ import { RESERVED_SLUGS, slugify } from '../lib/slug'
 const readPublishedOrLoggedIn: Access = ({ req: { user } }) =>
   isStaffUser(user) ? true : { _status: { equals: 'published' } }
 
-const formatSlug: FieldHook = ({ value, data, operation }) => {
+const formatSlug: FieldHook = async ({ value, data, operation, req }) => {
   if (typeof value === 'string' && value.trim()) return slugify(value)
-  if (operation === 'create' && typeof data?.title === 'string') return slugify(data.title)
+  // tạo trang không nhập slug: lấy từ tiêu đề, thêm -2, -3… nếu đã có trang trùng
+  if (operation === 'create' && typeof data?.title === 'string') return uniqueSlug(req.payload, data.title)
   return value
+}
+
+/**
+ * Trang tạo từ Visual Builder (autoMeta): mỗi lần lưu, tiêu đề theo heading đầu tiên trên trang,
+ * slug theo tiêu đề khi trang chưa xuất bản. Người dùng tự sửa tiêu đề/slug -> tắt tự đặt.
+ */
+const autoMeta: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req }) => {
+  if (operation !== 'update' || !data || !originalDoc?.autoMeta) return data
+  const edited = data.autoMeta === false || (data.title !== undefined && data.title !== originalDoc.title) || (data.slug !== undefined && data.slug !== originalDoc.slug)
+  if (edited) {
+    data.autoMeta = false
+    return data
+  }
+  const title = data.content != null ? titleFromContent(data.content) : null
+  if (!title) return data
+  data.title = title
+  if (originalDoc.slug === 'home') return data
+  // đã xuất bản thì giữ đường dẫn (tránh hỏng link đã chia sẻ)
+  const live = await req.payload.findByID({ collection: 'pages', id: originalDoc.id, depth: 0, draft: false, overrideAccess: true, select: { _status: true } }).catch(() => null)
+  if (live?._status !== 'published') data.slug = await uniqueSlug(req.payload, title, originalDoc.id)
+  return data
 }
 
 export const Pages: CollectionConfig = {
@@ -37,6 +60,8 @@ export const Pages: CollectionConfig = {
   },
   fields: [
     { name: 'title', label: 'Tiêu đề', type: 'text', required: true, localized: true },
+    // tiêu đề/slug đang tự đặt theo nội dung (trang tạo từ Visual Builder), xem hook autoMeta
+    { name: 'autoMeta', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
     {
       name: 'slug',
       label: 'Đường dẫn (slug)',
@@ -149,6 +174,7 @@ export const Pages: CollectionConfig = {
       },
     ],
     beforeChange: [
+      autoMeta,
       ({ data }) => {
         if (data && 'content' in data && data.content != null) {
           try {

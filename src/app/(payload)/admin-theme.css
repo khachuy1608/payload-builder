@@ -113,6 +113,12 @@ body { text-wrap: pretty; }
 .btn--style-primary:hover:not(.btn--disabled) { filter: brightness(1.07); box-shadow: 0 1px 2px rgba(16, 24, 40, .08), 0 10px 22px -10px rgba(99, 102, 241, .9); }
 .btn--style-primary:active:not(.btn--disabled) { transform: translateY(1px); }
 .btn--style-primary.btn--disabled { background-image: none; box-shadow: none; --bg-color: var(--theme-elevation-100); --color: var(--theme-elevation-400); --btn-border: 1px solid var(--theme-elevation-150); }
+/* nút có menu thả xuống (Xuất bản + mũi tên): bo tròn cả cụm, nền gradient liền một khối */
+.btn--withPopup { border-radius: 8px; }
+.btn--withPopup > .btn { border-radius: 8px 0 0 8px; }
+.btn--withPopup .popup-button { border-radius: 0 8px 8px 0; }
+.btn--style-primary.btn--withPopup > .btn, .btn--style-primary.btn--withPopup .popup-button { background-color: transparent; }
+.btn--style-primary.btn--withPopup .popup-button { border-left: 1px solid rgba(255, 255, 255, .28); }
 .btn--style-secondary {
   --color: var(--theme-text); --bg-color: var(--pb-surface); --btn-border: 1px solid var(--theme-elevation-200);
   --hover-color: var(--pb-accent-ink); --hover-bg: var(--pb-surface); --hover-btn-border: 1px solid var(--pb-accent);

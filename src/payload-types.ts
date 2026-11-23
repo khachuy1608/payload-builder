@@ -189,6 +189,7 @@ export interface UserAuthOperations {
 export interface Page {
   id: number;
   title: string;
+  autoMeta?: boolean | null;
   /**
    * Trang có slug "home" là trang chủ. Để trống sẽ tự tạo từ tiêu đề.
    */
@@ -1088,6 +1089,7 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
+  autoMeta?: T;
   slug?: T;
   seo?:
     | T

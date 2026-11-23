@@ -28,6 +28,7 @@ body.ed-body { text-wrap: pretty; }
 body.ed-body :is(h1, h2, h3, h4, .ed-label, .ed-help, .ed-warn, .ed-toast, .ed-tile, button, label) { text-wrap-style: balance; }
 .ed-body { font: 13px/1.45 var(--ed-font); color: var(--ed-ink); background: var(--ed-bg); }
 .ed-body button { font: inherit; color: inherit; }
+.ed-newpage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--ed-muted, #64748b); font-size: 14px; }
 
 .ed { display: flex; flex-direction: column; height: 100vh; }
 .ed-main { flex: 1; display: flex; min-height: 0; }
