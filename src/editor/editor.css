@@ -338,7 +338,7 @@ select.ed-input + .ed-reset { right: 26px; }
 }
 
 /* ---------- themes ---------- */
-.ed-modal--lg { width: min(960px, 100%); height: min(720px, 90vh); }
+.ed-modal--lg { width: min(960px, 100%); height: min(780px, 95vh); max-height: 95vh; }
 .ed-theme-layout { flex: 1; display: grid; grid-template-columns: 240px 1fr; min-height: 0; }
 .ed-theme-list { border-right: 1px solid var(--ed-line); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .ed-theme-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; text-align: left; }
