@@ -280,6 +280,8 @@ html,body{margin:0;padding:0}
 body{font-family:var(--font-body);color:var(--color-text);background:var(--color-background);line-height:1.6;-webkit-font-smoothing:antialiased;text-wrap:pretty}
 :is(h1,h2,h3,h4,h5,h6,.b-heading,.b-button,.b-badge,figcaption,blockquote,label,th,dt){text-wrap-style:balance}
 img,svg,video,iframe{display:block;max-width:100%}
+/* thuộc tính width/height của <img> (chống nhảy bố cục) không được ép chiều cao: giữ tỉ lệ / aspect-ratio của CSS */
+img{height:auto}
 .bld-root{min-height:100vh}
 .b-heading{margin:0;font-family:var(--font-heading);line-height:1.2;color:var(--color-secondary)}
 .b-paragraph{margin:0;white-space:pre-line}

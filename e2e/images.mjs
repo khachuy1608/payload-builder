@@ -34,6 +34,7 @@ const root = node('root', 'root', {}, [
   tall('s3'),
   node('below', 'image', { media: full }, null, { desktop: { width: '480px' } }),
   node('gal', 'lightbox', { images: [{ media: full, caption: 'Ảnh lớn' }], columns: '3' }),
+  node('crd', 'card', { media: full }, [], { desktop: { width: '480px' } }),
 ])
 const page = await createPage(admin, { title: 'E2E ảnh', slug: 'e2e-images', root })
 
@@ -66,6 +67,11 @@ await run('images', async (b) => {
   await pg.locator('.n-gal .b-gallery-item').click()
   await pg.waitForFunction(() => document.querySelector('[data-lightbox-img]')?.getAttribute('src'))
   assert((await pg.locator('[data-lightbox-img]').getAttribute('src')).endsWith(m.sizes.xlarge.filename), 'lightbox mở cỡ 2400 (không phải ảnh gốc)')
+  // thuộc tính width/height của ảnh không được ép chiều cao (ảnh Card giữ tỉ lệ 16/9 của CSS)
+  const card = await pg.locator('.n-crd .b-card-media').evaluate((el) => el.getBoundingClientRect())
+  assert(Math.abs(card.height - (card.width * 9) / 16) < 2, `ảnh Card giữ tỉ lệ 16/9 (${Math.round(card.width)}x${Math.round(card.height)})`)
+  const heroBox = await pg.locator('img.n-hero').evaluate((el) => el.getBoundingClientRect())
+  assert(Math.abs(heroBox.height - (heroBox.width * H) / W) < 2, 'ảnh rộng 100%: cao theo đúng tỉ lệ ảnh')
   assert(errs.length === 0, 'không lỗi JS ' + errs.join(' | '))
   await ctx.close()
 
