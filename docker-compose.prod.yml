@@ -1,5 +1,5 @@
 # Production: Postgres + app (standalone) + Caddy tự cấp HTTPS (Let's Encrypt).
-#   DOMAIN=example.com PAYLOAD_SECRET=... docker compose -f docker-compose.prod.yml up -d --build
+#   DOMAIN=example.com PAYLOAD_SECRET=... docker compose -f docker-compose.prod.yml up -d   (tự build lại app theo code hiện tại)
 # Biến môi trường đặt trong .env cùng thư mục (DOMAIN, PAYLOAD_SECRET, POSTGRES_PASSWORD, SMTP_*).
 services:
   db:
@@ -19,6 +19,9 @@ services:
 
   app:
     build: .
+    image: payload-builder-app
+    # mỗi lần `up` đều build lại image từ code hiện tại (dùng cache), không cần --build
+    pull_policy: build
     restart: unless-stopped
     depends_on:
       db:

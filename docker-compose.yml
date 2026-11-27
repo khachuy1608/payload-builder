@@ -1,4 +1,4 @@
-# Chạy toàn bộ:            docker compose up -d --build   -> http://localhost:3000
+# Chạy toàn bộ:            docker compose up -d   -> http://localhost:3000 (tự build lại app theo code hiện tại)
 # Chỉ Postgres (để npm run dev): docker compose up -d db
 services:
   db:
@@ -20,6 +20,10 @@ services:
 
   app:
     build: .
+    image: payload-builder-app
+    # mỗi lần `docker compose up` đều build lại image từ code hiện tại (lớp không đổi lấy từ cache nên nhanh),
+    # không cần thêm --build
+    pull_policy: build
     restart: unless-stopped
     depends_on:
       db:

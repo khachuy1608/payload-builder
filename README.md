@@ -27,7 +27,7 @@ Chỉ cần Docker (có Docker Compose).
 
 ```bash
 cp .env.example .env          # đổi PAYLOAD_SECRET thành chuỗi ngẫu nhiên dài
-docker compose up -d --build  # build image app + chạy Postgres -> http://localhost:3000
+docker compose up -d          # build image app (theo code hiện tại) + chạy Postgres -> http://localhost:3000
 ```
 
 - Lần khởi động đầu, app tự chạy migration và tạo trang mẫu `home`.
@@ -36,7 +36,7 @@ docker compose up -d --build  # build image app + chạy Postgres -> http://loca
   - Xem log: `docker compose logs -f app`
   - Dừng: `docker compose down`
   - Xoá sạch dữ liệu: `docker compose down -v`
-- Sau khi sửa code, chạy lại `docker compose up -d --build`.
+- Sau khi sửa code (hoặc `git pull`), chạy lại `docker compose up -d`: service app có `pull_policy: build` nên mỗi lần `up` đều build lại image theo code mới (các lớp không đổi lấy từ cache, nhanh), không cần `--build`.
 - Nếu deploy lên máy chủ có domain riêng, đặt `NEXT_PUBLIC_SERVER_URL=https://ten-mien-cua-ban` trong `.env`.
 
 ### Cách 2 – Dev trên máy (hot reload), Postgres chạy bằng Docker
@@ -202,7 +202,7 @@ npm run import -- ./backup      # vào site khác: upsert theo slug/tên/filenam
 
 ```bash
 cp .env.example .env   # đặt DOMAIN, PAYLOAD_SECRET, POSTGRES_PASSWORD, SMTP_*
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 ## Đa ngôn ngữ & nhiều site (đợt 4)
