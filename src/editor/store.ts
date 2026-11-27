@@ -13,7 +13,7 @@ import type { CommentDoc, PresenceUser } from './api'
 import { BLOCK_REF_TYPE, type BlockLookup, expandRef, reachesBlock, refBlockId } from '@/builder/refs'
 import { getBlock } from '@/builder/registry'
 import type { ViewState } from '@/builder/viewState'
-import { freeParamKey, LIST_CONTROL_TYPES, listTargets } from '@/builder/data'
+import { defaultSearchFields, freeParamKey, LIST_CONTROL_TYPES, listTargets } from '@/builder/data'
 import { canContain, getSchema } from '@/builder/schema'
 import { autoBind, type DataMap, type DataRecord, type SourceInfo } from '@/builder/data'
 import { applyPreset as applyPresetToNode, type BlockPreset } from '@/builder/presets'
@@ -933,10 +933,26 @@ export const useEditor = create<Store>()(
         // Pagination / Xem thêm / Ô tìm kiếm: tự bật tham số URL cho danh sách mà nó điều khiển
         if ((LIST_CONTROL_TYPES as readonly string[]).includes(type)) {
           const list = listTargets(get().root).nearestOf(node.id)
+          const notes: string[] = []
           if (list && !list.source.urlParams) {
             get().enableListParams(list.id)
-            get().toast('info', 'Đã bật “Nhận tham số URL” cho Danh sách dữ liệu gần nhất để block này hoạt động.')
+            notes.push('Đã bật “Nhận tham số URL” cho Danh sách dữ liệu gần nhất để block này hoạt động.')
           }
+          // Ô tìm kiếm: danh sách chưa có trường tìm (?q=) thì chọn sẵn trường chữ phù hợp
+          if (list && type === 'searchBox' && !list.source.searchFields?.length) {
+            const info = get().sources.find((x) => x.slug === list.source.collection)
+            const fields = defaultSearchFields(info)
+            if (fields.length) {
+              commit((root) => {
+                const l = findNode(root, list.id)
+                const data = l?.props.data as Record<string, unknown> | undefined
+                if (l && data) l.props.data = { ...data, searchFields: fields }
+              })
+              const labels = fields.map((f) => info?.fields.find((x) => x.name === f)?.label ?? f)
+              notes.push(`Tìm theo: ${labels.join(', ')} (đổi ở “Trường tìm kiếm” của danh sách).`)
+            }
+          }
+          if (notes.length) get().toast('info', notes.join(' '))
         }
         return node.id
       },

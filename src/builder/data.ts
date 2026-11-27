@@ -154,6 +154,17 @@ export function freeParamKey(root: BuilderNode, listId: string): string | undefi
 /** Block điều khiển danh sách theo URL */
 export const LIST_CONTROL_TYPES = ['pagination', 'loadMore', 'searchBox'] as const
 
+/**
+ * Trường tìm kiếm mặc định cho ?q= khi thêm Ô tìm kiếm mà danh sách chưa chọn trường nào
+ * (không có trường thì ô tìm hiện “N kết quả cho …” nhưng danh sách không lọc).
+ * Ưu tiên tên / tiêu đề / chức danh / tóm tắt; không có thì lấy tối đa 3 trường chữ đầu tiên.
+ */
+export function defaultSearchFields(info?: Pick<SourceInfo, 'fields'> | null): string[] {
+  const text = (info?.fields ?? []).filter((f) => (f.type === 'text' || f.type === 'textarea' || f.type === 'email') && f.name !== 'slug')
+  const preferred = ['name', 'title', 'label', 'heading', 'role', 'excerpt', 'description', 'summary'].filter((n) => text.some((f) => f.name === n))
+  return (preferred.length ? preferred : text.map((f) => f.name)).slice(0, 3)
+}
+
 export interface ListInfo {
   id: string
   source: DataSource
